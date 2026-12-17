@@ -1320,8 +1320,6 @@
 
       let currentSortedEvents = [];
 
-    let currentSortedEvents = [];
-
     // Helper: Escape HTML strings to prevent XSS
     function escapeHtml(str) {
       if (!str) return '';
@@ -1376,29 +1374,8 @@
         const dateObj = new Date(y, m, d);
         if (!isNaN(dateObj.getTime())) return dateObj;
       }
-
-      // Helper: Format a single Date object to strict DD/MM/YYYY
-      function formatToDDMMYYYY(d) {
-        if (!d || isNaN(d.getTime())) return '';
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const yyyy = d.getFullYear();
-        return `${dd}/${mm}/${yyyy}`;
-      }
-
-      // Helper: Parse DD/MM/YYYY string to Date object
-      function parseDMYString(str) {
-        if (!str) return null;
-        const match = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-        if (match) {
-          const d = parseInt(match[1], 10);
-          const m = parseInt(match[2], 10) - 1;
-          const y = parseInt(match[3], 10);
-          const dateObj = new Date(y, m, d);
-          if (!isNaN(dateObj.getTime())) return dateObj;
-        }
-        return null;
-      }
+      return null;
+    }
 
       // Helper: Parse any date input (DD/MM/YYYY, ISO YYYY-MM-DD, or range)
       // Always returns: { start: Date, end: Date, displayString: 'DD/MM/YYYY' or 'DD/MM/YYYY - DD/MM/YYYY' }
@@ -1704,27 +1681,10 @@
         const item = currentSortedEvents[index];
         if (!item) return;
 
-        function cleanField(s) {
-          if (!s) return '';
-          let str = String(s);
-          // Strip out any broken encoding / mojibake artifacts from iframes
-          str = str.replace(/\u00E2\u20AC\u201C/g, '-')
-            .replace(/\u00E2\u20AC\u201D/g, '-')
-            .replace(/\u00E2\u20AC\u2122/g, "'")
-            .replace(/\u00E2\u20AC\u02DC/g, "'")
-            .replace(/\u00E2\u20AC\u0153/g, '"')
-            .replace(/\u00E2\u20AC/g, '"')
-            .replace(/\u00C2/g, '')
-            .replace(/\u00C3\u00A9/g, 'e')
-            .replace(/\u00C3/g, '');
-          // Convert all Unicode dashes, quotes, spaces to pure standard ASCII
-          str = str.replace(/[\u2010-\u2015\u2212]/g, '-')
-            .replace(/[\u2018-\u201B]/g, "'")
-            .replace(/[\u201C-\u201F]/g, '"')
-            .replace(/[\u00A0\u2000-\u200B\u202F\u205F\u3000]/g, ' ')
-            .replace(/[^\x20-\x7E\n]/g, ''); // pure standard printable ASCII only
-          return str.replace(/[ \t]+/g, ' ').trim();
-        }
+        const title = cleanField(item.eventName || 'Academic Event');
+        const date = cleanField(item.displayDate || item.eventDate);
+        const venue = cleanField(item.venue || 'Tamil Nadu');
+        const organiser = cleanField(item.organiser || '');
 
         const lines = [
           '*AMBI TN - Academic Event Announcement*',
